@@ -1,73 +1,110 @@
-# React + TypeScript + Vite
+# Pokédex App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A modern, responsive Pokédex web application built with React and TypeScript. Browse, search, and explore detailed information about Pokémon — powered by the [PokéAPI](https://pokeapi.co/).
 
-Currently, two official plugins are available:
+🌐 **Live Demo:** [https://pokedex-app-ahmad-hamdi.netlify.app](https://pokedex-app-ahmad-hamdi.netlify.app)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Browse Pokémon** — Paginated list with a "Load More" button for on-demand loading.
+- **Search by Name** — Intelligent search that checks locally loaded data first before fetching from the API, minimizing unnecessary network requests.
+- **Filter by Type** — Filter Pokémon by type (Fire, Water, Grass, etc.) using a dropdown selector.
+- **Detailed View** — Click any Pokémon card to view base stats, abilities, height, weight, and official artwork in a modal dialog.
+- **Dark / Light Mode** — Toggle between dark and light themes with a single click.
+- **Responsive Design** — Fully responsive layout optimized for mobile, tablet, and desktop screens.
 
-## Expanding the ESLint configuration
+## Tech Stack
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+| Category        | Technology                                                        |
+| --------------- | ----------------------------------------------------------------- |
+| Framework       | [React 19](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/) |
+| Build Tool      | [Vite](https://vite.dev/)                                         |
+| Styling         | [Tailwind CSS 4](https://tailwindcss.com/)                        |
+| UI Components   | [shadcn/ui](https://ui.shadcn.com/) + [Radix UI](https://www.radix-ui.com/) |
+| Data Fetching   | [SWR](https://swr.vercel.app/) + [Axios](https://axios-http.com/) |
+| Icons           | [Lucide React](https://lucide.dev/)                               |
+| Testing         | [Vitest](https://vitest.dev/) + [Testing Library](https://testing-library.com/) |
+| API             | [PokéAPI](https://pokeapi.co/)                                    |
+| Deployment      | [Netlify](https://www.netlify.com/)                               |
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Prerequisites
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+Ensure the following are installed on your machine:
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- [Node.js](https://nodejs.org/) (v18 or higher recommended)
+- [pnpm](https://pnpm.io/) (v8 or higher)
+
+## Getting Started
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/ahmadhamdidev/pokedex-app.git
+cd pokedex-app
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### 2. Install Dependencies
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+pnpm install
 ```
+
+### 3. Start the Development Server
+
+```bash
+pnpm run dev
+```
+
+The application will be available at `http://localhost:5173`.
+
+### 4. Build for Production
+
+```bash
+pnpm run build
+```
+
+The production-ready output will be generated in the `dist/` directory.
+
+### 5. Preview the Production Build
+
+```bash
+pnpm run preview
+```
+
+## Available Scripts
+
+| Command             | Description                                |
+| ------------------- | ------------------------------------------ |
+| `pnpm run dev`      | Start the local development server         |
+| `pnpm run build`    | Compile TypeScript and build for production|
+| `pnpm run preview`  | Preview the production build locally       |
+| `pnpm run lint`     | Run ESLint to check for code quality issues|
+| `pnpm run test`     | Run the test suite once                    |
+| `pnpm run test:watch` | Run tests in watch mode                  |
+
+## Project Structure
+
+```
+src/
+├── components/           # Reusable UI components (shadcn/ui)
+├── constants/            # Application constants (pagination, etc.)
+├── lib/                  # Utility libraries
+├── modules/
+│   └── pokemon/          # Pokemon feature module
+│       ├── components/   # PokemonCard, PokemonGrid, PokemonFilterBar
+│       ├── pokemon.hook.ts       # Custom hooks (usePokemonList, usePokemonDetail, usePokemonTypes)
+│       ├── pokemon.interface.ts  # TypeScript interfaces and types
+│       ├── pokemon.service.ts    # API service layer
+│       └── index.tsx             # Pokemon page component
+├── tests/                # Unit tests
+├── utils/                # Utility functions (type colors, formatters)
+├── App.tsx               # Root application component
+├── main.tsx              # Application entry point
+└── index.css             # Global styles and theme configuration
+```
+
+## License
+
+This project is open source and available under the [MIT License](LICENSE).
