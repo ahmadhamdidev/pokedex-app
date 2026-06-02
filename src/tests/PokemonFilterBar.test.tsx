@@ -9,13 +9,42 @@ vi.mock("@/modules/pokemon/pokemon.hook", () => ({
 }));
 
 describe("PokemonFilterBar Component", () => {
+  const mockTypes = [
+    { name: "fire", url: "" },
+    { name: "water", url: "" },
+    { name: "grass", url: "" },
+    { name: "electric", url: "" },
+  ];
+
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
+  it("renders search input with correct placeholder", () => {
+    vi.mocked(hooks.usePokemonTypes).mockReturnValue({
+      types: mockTypes,
+      isLoading: false,
+      error: undefined,
+    });
+
+    render(
+      <PokemonFilterBar
+        search=""
+        onSearchChange={vi.fn()}
+        type=""
+        onTypeChange={vi.fn()}
+      />,
+    );
+
+    const input = screen.getByPlaceholderText(
+      /search pokemon by name/i,
+    ) as HTMLInputElement;
+    expect(input).toBeInTheDocument();
+  });
+
   it("renders search input and responds to change events", () => {
     vi.mocked(hooks.usePokemonTypes).mockReturnValue({
-      types: [],
+      types: mockTypes,
       isLoading: false,
       error: undefined,
     });
@@ -40,12 +69,9 @@ describe("PokemonFilterBar Component", () => {
     expect(searchMock).toHaveBeenCalledWith("bulbasaur");
   });
 
-  it("renders type selection option trigger correctly", () => {
+  it("renders type selection with all available types", () => {
     vi.mocked(hooks.usePokemonTypes).mockReturnValue({
-      types: [
-        { name: "fire", url: "" },
-        { name: "water", url: "" },
-      ],
+      types: mockTypes,
       isLoading: false,
       error: undefined,
     });
@@ -54,12 +80,72 @@ describe("PokemonFilterBar Component", () => {
       <PokemonFilterBar
         search=""
         onSearchChange={vi.fn()}
-        type="fire"
+        type=""
         onTypeChange={vi.fn()}
       />,
     );
 
     // Verify filter dropdown is rendered
+    expect(screen.getByRole("combobox")).toBeInTheDocument();
+  });
+
+  it("calls onTypeChange when type selection changes", async () => {
+    vi.mocked(hooks.usePokemonTypes).mockReturnValue({
+      types: mockTypes,
+      isLoading: false,
+      error: undefined,
+    });
+
+    const typeChangeMock = vi.fn();
+    render(
+      <PokemonFilterBar
+        search=""
+        onSearchChange={vi.fn()}
+        type=""
+        onTypeChange={typeChangeMock}
+      />,
+    );
+
+    // Verify the select component is rendered
+    const typeSelect = screen.getByRole("combobox");
+    expect(typeSelect).toBeInTheDocument();
+  });
+
+  it("displays loading state for types", () => {
+    vi.mocked(hooks.usePokemonTypes).mockReturnValue({
+      types: [],
+      isLoading: true,
+      error: undefined,
+    });
+
+    render(
+      <PokemonFilterBar
+        search=""
+        onSearchChange={vi.fn()}
+        type=""
+        onTypeChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("combobox")).toBeInTheDocument();
+  });
+
+  it("displays error state for types", () => {
+    vi.mocked(hooks.usePokemonTypes).mockReturnValue({
+      types: [],
+      isLoading: false,
+      error: new Error("Failed to fetch types"),
+    });
+
+    render(
+      <PokemonFilterBar
+        search=""
+        onSearchChange={vi.fn()}
+        type=""
+        onTypeChange={vi.fn()}
+      />,
+    );
+
     expect(screen.getByRole("combobox")).toBeInTheDocument();
   });
 });

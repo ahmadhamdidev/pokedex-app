@@ -44,6 +44,23 @@ describe("PokemonCard Component", () => {
     vi.clearAllMocks();
   });
 
+  it("renders Pokemon card with name", () => {
+    vi.mocked(hooks.usePokemonDetail).mockReturnValue({
+      pokemon: undefined,
+      isLoading: false,
+      error: undefined,
+    });
+
+    render(
+      <PokemonCard
+        name="pikachu"
+        url="https://pokeapi.co/api/v2/pokemon/25/"
+      />,
+    );
+
+    expect(screen.getByText("Pikachu")).toBeInTheDocument();
+  });
+
   it("renders loading skeleton in dialog when details are fetching", async () => {
     vi.mocked(hooks.usePokemonDetail).mockReturnValue({
       pokemon: undefined,
@@ -96,6 +113,49 @@ describe("PokemonCard Component", () => {
       "src",
       "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
     );
+  });
+
+  it("displays Pokemon abilities when details are loaded", async () => {
+    vi.mocked(hooks.usePokemonDetail).mockReturnValue({
+      pokemon: mockPokemon as any,
+      isLoading: false,
+      error: undefined,
+    });
+
+    render(
+      <PokemonCard
+        name="pikachu"
+        url="https://pokeapi.co/api/v2/pokemon/25/"
+        detail={mockPokemon as any}
+      />,
+    );
+
+    // Click "Detail" button to open dialog first
+    const detailBtn = screen.getByRole("button", { name: /detail/i });
+    await act(async () => {
+      fireEvent.click(detailBtn);
+    });
+
+    // Abilities are formatted with capital letters
+    expect(screen.getByText("Static")).toBeInTheDocument();
+    expect(screen.getByText("Lightning Rod")).toBeInTheDocument();
+  });
+
+  it("handles error state gracefully", () => {
+    vi.mocked(hooks.usePokemonDetail).mockReturnValue({
+      pokemon: undefined,
+      isLoading: false,
+      error: new Error("Failed to fetch"),
+    });
+
+    render(
+      <PokemonCard
+        name="pikachu"
+        url="https://pokeapi.co/api/v2/pokemon/25/"
+      />,
+    );
+
+    expect(screen.getByText("Pikachu")).toBeInTheDocument();
   });
 
   it("opens detailed stats modal on Detail click", async () => {

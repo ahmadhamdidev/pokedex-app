@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { PokemonGrid } from "@/modules/pokemon/components/PokemonGrid";
 
 // Mock PokemonCard to keep grid tests simple and pure
@@ -15,6 +15,10 @@ describe("PokemonGrid Component", () => {
     { name: "ivysaur", url: "" },
     { name: "venusaur", url: "" },
   ];
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
 
   it("renders loading skeletons on initial page load", () => {
     render(
@@ -47,6 +51,23 @@ describe("PokemonGrid Component", () => {
     expect(cards.length).toBe(3);
     expect(screen.getByText("bulbasaur")).toBeInTheDocument();
     expect(screen.getByText("ivysaur")).toBeInTheDocument();
+    expect(screen.getByText("venusaur")).toBeInTheDocument();
+  });
+
+  it("renders with single Pokemon card", () => {
+    render(
+      <PokemonGrid
+        pokemonList={[{ name: "pikachu", url: "" }]}
+        isLoading={false}
+        isLoadingMore={false}
+        hasMore={false}
+        loadMore={vi.fn()}
+      />,
+    );
+
+    const cards = screen.getAllByTestId("pokemon-card");
+    expect(cards.length).toBe(1);
+    expect(screen.getByText("pikachu")).toBeInTheDocument();
   });
 
   it("renders empty state illustration and triggers reset callback", () => {
@@ -69,7 +90,7 @@ describe("PokemonGrid Component", () => {
     expect(onReset).toHaveBeenCalledTimes(1);
   });
 
-  it("renders spinner and trigger when loadMore is available", () => {
+  it("renders spinner message when loadMore is loading", () => {
     const loadMoreMock = vi.fn();
     render(
       <PokemonGrid
@@ -99,5 +120,34 @@ describe("PokemonGrid Component", () => {
     const btn = screen.getByRole("button", { name: /load more/i });
     fireEvent.click(btn);
     expect(loadMoreMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not render Load More button when hasMore is false", () => {
+    render(
+      <PokemonGrid
+        pokemonList={mockPokemonList}
+        isLoading={false}
+        isLoadingMore={false}
+        hasMore={false}
+        loadMore={vi.fn()}
+      />,
+    );
+
+    const buttons = screen.queryAllByRole("button", { name: /load more/i });
+    expect(buttons.length).toBe(0);
+  });
+
+  it("renders empty grid when no Pokemon and not loading", () => {
+    render(
+      <PokemonGrid
+        pokemonList={[]}
+        isLoading={false}
+        isLoadingMore={false}
+        hasMore={false}
+        loadMore={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("No Pokémon Found")).toBeInTheDocument();
   });
 });
