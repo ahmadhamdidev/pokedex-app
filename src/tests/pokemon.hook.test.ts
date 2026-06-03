@@ -46,7 +46,7 @@ vi.mock("swr", () => ({
 }));
 
 vi.mock("swr/infinite", () => ({
-  default: vi.fn((getKey, fetcher) => ({
+  default: vi.fn((_getKey, _fetcher) => ({
     data: [],
     size: 1,
     setSize: vi.fn(),

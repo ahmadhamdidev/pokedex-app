@@ -217,7 +217,7 @@ describe("PokemonCard Component", () => {
       error: undefined,
     });
 
-    const { rerender } = render(
+    render(
       <PokemonCard
         name="pikachu"
         url="https://pokeapi.co/api/v2/pokemon/25/"
