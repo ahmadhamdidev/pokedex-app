@@ -101,9 +101,9 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({
                   Detail
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-lg bg-card border border-border shadow-2xl rounded-2xl p-6">
+              <DialogContent className="sm:max-w-lg bg-card border border-border shadow-2xl rounded-2xl p-3 sm:p-6 max-w-full">
                 {!pokemon && isLoading ? (
-                  <div className="flex flex-col items-center justify-center p-12 text-center min-h-[300px]">
+                  <div className="flex flex-col items-center justify-center p-6 sm:p-12 text-center min-h-[300px]">
                     <Loader2 className="h-8 w-8 animate-spin text-primary mb-3" />
                     <p className="text-sm text-muted-foreground font-semibold">
                       Retrieving Pokémon details...
@@ -111,17 +111,17 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({
                   </div>
                 ) : pokemon ? (
                   <>
-                    <DialogHeader className="flex flex-row justify-between items-start gap-4 space-y-0 mt-3">
-                      <div>
+                    <DialogHeader className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2 sm:gap-4 space-y-0 mt-1 sm:mt-3">
+                      <div className="min-w-0 flex-1">
                         <span className="text-xs font-mono font-semibold text-muted-foreground">
                           {formattedId}
                         </span>
-                        <DialogTitle className="text-2xl font-black capitalize mt-1">
+                        <DialogTitle className="text-lg sm:text-2xl font-black capitalize mt-1 break-words">
                           {formatPokemonName(pokemon.name)}
                         </DialogTitle>
                         <DialogDescription className="hidden" />
                       </div>
-                      <div className="flex gap-1.5 self-center">
+                      <div className="flex gap-1 sm:gap-1.5 flex-wrap sm:flex-nowrap flex-shrink-0">
                         {pokemon.types.map((t) => {
                           const typeStyle = getTypeStyle(t.type.name);
                           return (
@@ -136,14 +136,14 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({
                       </div>
                     </DialogHeader>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-6 mt-3 sm:mt-4">
                       {/* Left Column - Mini visual card */}
                       <div
-                        className={`flex flex-col items-center justify-center rounded-xl bg-gradient-to-br ${style.gradient} border ${style.border} p-6`}
+                        className={`flex flex-col items-center justify-center rounded-xl bg-gradient-to-br ${style.gradient} border ${style.border} p-3 sm:p-6`}
                       >
                         {isDetailImageLoading && (
                           <div
-                            className="h-36 w-36 rounded-lg bg-gradient-to-br from-muted to-muted/50 animate-pulse"
+                            className="h-24 w-24 sm:h-36 sm:w-36 rounded-lg bg-gradient-to-br from-muted to-muted/50 animate-pulse"
                             data-testid="detail-image-skeleton"
                           />
                         )}
@@ -155,13 +155,13 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({
                           alt={pokemon.name}
                           onLoad={() => setIsDetailImageLoading(false)}
                           onError={() => setIsDetailImageLoading(false)}
-                          className={`h-36 w-36 object-contain filter drop-shadow-lg transition-opacity duration-300 ${
+                          className={`h-24 w-24 sm:h-36 sm:w-36 object-contain filter drop-shadow-lg transition-opacity duration-300 ${
                             isDetailImageLoading
                               ? "opacity-0 absolute"
                               : "opacity-100"
                           }`}
                         />
-                        <div className="mt-4 flex gap-4 text-xs font-bold text-center">
+                        <div className="mt-2 sm:mt-4 flex gap-2 sm:gap-4 text-xs font-bold text-center">
                           <div>
                             <span className="text-muted-foreground block text-[10px] uppercase">
                               EXP
@@ -186,7 +186,7 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({
                       </div>
 
                       {/* Right Column - Stats Bar charts */}
-                      <div className="space-y-4">
+                      <div className="space-y-3 sm:space-y-4">
                         <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                           Base Stats
                         </h4>
@@ -231,7 +231,7 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({
                     </div>
 
                     {/* Abilities */}
-                    <div className="mt-4 bg-muted/30 p-4 rounded-xl border border-border">
+                    <div className="mt-3 sm:mt-4 bg-muted/30 p-3 sm:p-4 rounded-xl border border-border">
                       <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
                         Abilities
                       </h4>
