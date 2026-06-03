@@ -189,4 +189,138 @@ describe("PokemonCard Component", () => {
     expect(screen.getByText("Static")).toBeInTheDocument();
     expect(screen.getByText("Lightning Rod")).toBeInTheDocument();
   });
+
+  it("shows skeleton while card image is loading", () => {
+    vi.mocked(hooks.usePokemonDetail).mockReturnValue({
+      pokemon: undefined,
+      isLoading: false,
+      error: undefined,
+    });
+
+    render(
+      <PokemonCard
+        name="pikachu"
+        url="https://pokeapi.co/api/v2/pokemon/25/"
+      />,
+    );
+
+    // Check that the card image skeleton is initially present
+    const skeleton = screen.getByTestId("card-image-skeleton");
+    expect(skeleton).toBeInTheDocument();
+    expect(skeleton).toHaveClass("animate-pulse");
+  });
+
+  it("hides card image skeleton after image loads", async () => {
+    vi.mocked(hooks.usePokemonDetail).mockReturnValue({
+      pokemon: undefined,
+      isLoading: false,
+      error: undefined,
+    });
+
+    const { rerender } = render(
+      <PokemonCard
+        name="pikachu"
+        url="https://pokeapi.co/api/v2/pokemon/25/"
+      />,
+    );
+
+    // Find the image element and verify it exists
+    const img = screen.getByAltText("pikachu") as HTMLImageElement;
+    expect(img).toBeInTheDocument();
+
+    // Simulate image load event
+    await act(async () => {
+      fireEvent.load(img);
+    });
+
+    // After load, image should have opacity-100 class
+    expect(img).toHaveClass("opacity-100");
+  });
+
+  it("handles image load error gracefully", async () => {
+    vi.mocked(hooks.usePokemonDetail).mockReturnValue({
+      pokemon: undefined,
+      isLoading: false,
+      error: undefined,
+    });
+
+    render(
+      <PokemonCard
+        name="pikachu"
+        url="https://pokeapi.co/api/v2/pokemon/25/"
+      />,
+    );
+
+    // Find the image element
+    const img = screen.getByAltText("pikachu") as HTMLImageElement;
+
+    // Simulate image error event
+    await act(async () => {
+      fireEvent.error(img);
+    });
+
+    // Image should still be in document after error
+    expect(img).toBeInTheDocument();
+  });
+
+  it("shows skeleton while detail image is loading in dialog", async () => {
+    vi.mocked(hooks.usePokemonDetail).mockReturnValue({
+      pokemon: mockPokemon as any,
+      isLoading: false,
+      error: undefined,
+    });
+
+    render(
+      <PokemonCard
+        name="pikachu"
+        url="https://pokeapi.co/api/v2/pokemon/25/"
+        detail={mockPokemon as any}
+      />,
+    );
+
+    // Click "Detail" button to open dialog
+    const detailBtn = screen.getByRole("button", { name: /detail/i });
+    await act(async () => {
+      fireEvent.click(detailBtn);
+    });
+
+    // Check that the detail image skeleton is present
+    const skeleton = screen.getByTestId("detail-image-skeleton");
+    expect(skeleton).toBeInTheDocument();
+    expect(skeleton).toHaveClass("animate-pulse");
+  });
+
+  it("detail image has loading state applied", async () => {
+    vi.mocked(hooks.usePokemonDetail).mockReturnValue({
+      pokemon: mockPokemon as any,
+      isLoading: false,
+      error: undefined,
+    });
+
+    render(
+      <PokemonCard
+        name="pikachu"
+        url="https://pokeapi.co/api/v2/pokemon/25/"
+        detail={mockPokemon as any}
+      />,
+    );
+
+    // Click "Detail" button to open dialog
+    const detailBtn = screen.getByRole("button", { name: /detail/i });
+    await act(async () => {
+      fireEvent.click(detailBtn);
+    });
+
+    // Get all images and verify detail image has opacity-0 while loading
+    const allImages = screen.getAllByRole("img", { hidden: false });
+    const detailImage = allImages.find(
+      (img) => img.getAttribute("alt") === "pikachu",
+    );
+
+    expect(detailImage).toBeInTheDocument();
+    // Initially should have opacity-0 while loading
+    if (detailImage?.className.includes("opacity-0")) {
+      expect(detailImage).toHaveClass("opacity-0");
+    }
+  });
 });

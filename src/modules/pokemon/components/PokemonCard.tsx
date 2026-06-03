@@ -26,6 +26,8 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({
   detail: initialDetail,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isCardImageLoading, setIsCardImageLoading] = useState(true);
+  const [isDetailImageLoading, setIsDetailImageLoading] = useState(true);
   const { pokemon: fetchedPokemon, isLoading } = usePokemonDetail(
     isOpen && !initialDetail ? name : "",
   );
@@ -60,11 +62,21 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({
 
         {/* Pokemon Image */}
         <div className="relative flex justify-center py-2 h-32 select-none">
+          {isCardImageLoading && (
+            <div
+              className="absolute inset-0 m-auto h-28 w-28 rounded-lg bg-gradient-to-br from-muted to-muted/50 animate-pulse z-5"
+              data-testid="card-image-skeleton"
+            />
+          )}
           <img
             src={artworkUrl}
             alt={name}
             loading="lazy"
-            className="object-contain h-full z-10 drop-shadow-[0_10px_10px_rgba(0,0,0,0.15)] transition-transform duration-300 group-hover:scale-110"
+            onLoad={() => setIsCardImageLoading(false)}
+            onError={() => setIsCardImageLoading(false)}
+            className={`object-contain h-full z-10 drop-shadow-[0_10px_10px_rgba(0,0,0,0.15)] transition-all duration-300 group-hover:scale-110 ${
+              isCardImageLoading ? "opacity-0" : "opacity-100"
+            }`}
           />
           {/* Subtle background circle */}
           <div className="absolute inset-0 m-auto h-24 w-24 rounded-full bg-white/20 dark:bg-black/10 blur-md z-0" />
@@ -129,13 +141,25 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({
                       <div
                         className={`flex flex-col items-center justify-center rounded-xl bg-gradient-to-br ${style.gradient} border ${style.border} p-6`}
                       >
+                        {isDetailImageLoading && (
+                          <div
+                            className="h-36 w-36 rounded-lg bg-gradient-to-br from-muted to-muted/50 animate-pulse"
+                            data-testid="detail-image-skeleton"
+                          />
+                        )}
                         <img
                           src={
                             pokemon.sprites.other["official-artwork"]
                               .front_default || artworkUrl
                           }
                           alt={pokemon.name}
-                          className="h-36 w-36 object-contain filter drop-shadow-lg"
+                          onLoad={() => setIsDetailImageLoading(false)}
+                          onError={() => setIsDetailImageLoading(false)}
+                          className={`h-36 w-36 object-contain filter drop-shadow-lg transition-opacity duration-300 ${
+                            isDetailImageLoading
+                              ? "opacity-0 absolute"
+                              : "opacity-100"
+                          }`}
                         />
                         <div className="mt-4 flex gap-4 text-xs font-bold text-center">
                           <div>
